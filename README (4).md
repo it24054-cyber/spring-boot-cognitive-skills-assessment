@@ -1,7 +1,3 @@
-# Spring Boot Cognitive Skills assessment
-
-https://github.com/Shahariar6172/spring-boot-cognitive-skills-assessment
-
 Q1. Main class
 
 The main class lacks the `@SpringBootApplication` annotation. Therefore Spring will not scan nor auto-configure. It also lacks the import for `SpringApplication` so the code also will not compile.
