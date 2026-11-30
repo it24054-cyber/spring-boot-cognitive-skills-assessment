@@ -15,6 +15,7 @@ public static void main(String[] args) {
 SpringApplication.run(DemoApplication.class, args);
 }
 }
+
 Q2. Stereotype annotations
 
 Although OrderService has @Repository, as it is a service it should have @Service. OrderRepository is unannotated so Spring never creates a bean for it.
@@ -36,6 +37,7 @@ return orderRepository.findAll();
 public class OrderRepository {
 public List<Order> findAll() { return new ArrayList<>(); }
 }
+ 
 Q3. Dependency injection
 
 Following construction, Spring will then inject the gateway. Within the constructor therefore, gateway is still null. Invoking gateway.init() results in a NullPointerException. Spring then encloses this in a BeanCreationException. There are two solutions:
@@ -65,6 +67,7 @@ public void setup() {
 gateway.init();
 }
 }
+
 Q4. Dependency injection - multiple options
 
 There are two Notifier beans - emailNotifier and smsNotifier. However, AlertService only requires one. Spring is unable to decide which one to use. As such, at application start-up, a NoUniqueBeanDefinitionException is raised.
@@ -86,6 +89,7 @@ public AlertService(@Qualifier("emailNotifier") Notifier notifier) {
 this.notifier = notifier;
 }
 }
+
 Q5. Inversion of control (IoC) – bean creation
 
 Whilst new AppConfig().dataSource() manually instantiates an object, the container does not generate or share objects. This breaches IoC principles.
@@ -107,6 +111,7 @@ public void run() {
 // use dataSource
 }
 }
+
 Q6. Java persistence API (JPA) Issues include:
 
 The email field is missing a semicolon and so will not compile.
@@ -128,6 +133,7 @@ private String email;
 public Student() {}
 // getters and setters
 }
+
 Q7. Java persistence API (JPA) - repository Issues are:
 
 StudentRepository is a class. It should however be an interface as Spring Data produces the implementation.
@@ -140,6 +146,7 @@ private int age;
 public interface StudentRepository extends JpaRepository<Student, Long> {
 List<Student> findByNameAndAge(String name, int age);
 }
+
 Q8. JDBC Here, city is directly concatenated into the SQL string. If, for example, the input is ' OR '1'='1, then all rows will be returned. This is an instance of SQL injection. Moreover, the code does not close the Connection, Statement and ResultSet objects and so resources are leaked. The simplest solution is to utilise Spring’s JdbcTemplate. It substitutes values for ? and automatically closes objects.
 
 @Repository
@@ -170,6 +177,7 @@ names.add(rs.getString("name"));
 
 return names;
 }
+
 Q9. REST API - controller Issues are:
 
 @Controller is for classes that return views. As this class returns data, @RestController should be used. Failure to do this means that Spring interprets User as a view name.
@@ -190,6 +198,7 @@ public User create(@RequestBody User user) {
 return userService.save(user);
 }
 }
+
 Q10. REST API - HTTP and error management Issues include:
 
 Optional parameter. When a product is absent, findById(id).get() results in a NoSuchElementException. Whereas the client should receive a 404 status, it receives a 500.
